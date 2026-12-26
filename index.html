@@ -43,6 +43,13 @@ button.add b{display:block;font:400 26px/1 "Lilita One",sans-serif}
 #tray{display:flex;justify-content:center;gap:8px;padding:9px 12px;border-radius:20px;background:linear-gradient(180deg,#eef2f5,#c3ccd4);box-shadow:inset 0 2px 0 #fff,inset 0 -4px 0 #0002,0 6px 14px #1d2b3626}
 .sl{flex:0 1 40px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#2e3842,#58646f 80%);box-shadow:inset 0 3px 6px #000a,0 1px 0 #fff}
 #stage{flex:1;position:relative;touch-action:none;cursor:grab}
+#alert{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;pointer-events:none;opacity:0;z-index:2}
+#alert b{font:400 58px/1 "Lilita One",system-ui,sans-serif;color:#e01b16;-webkit-text-stroke:9px #fff;paint-order:stroke fill;filter:drop-shadow(0 5px 0 #8f0f0c) drop-shadow(0 10px 14px #1d2b3666)}
+#alert span{margin-top:12px;background:#c41712;color:#fff;border-radius:14px;padding:6px 14px;font-weight:800}
+#alert.on{animation:alerta 2.6s ease-out both}
+#phase.hard{color:#c41712}
+#grid button.hard{background:#ffe2e0;color:#b3261e}#grid button.hard.now{background:#e01b16;color:#fff}
+@keyframes alerta{0%{opacity:0;transform:scale(2.2)}10%{opacity:1;transform:scale(.92)}16%{transform:scale(1.06)}22%{transform:scale(1)}40%{transform:scale(1.05)}58%{transform:scale(1)}82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
 #say{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:16px;padding:8px 14px;width:max-content;max-width:calc(100% - 32px);text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
 #say.on{opacity:1}
 #tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-bottom:max(14px,env(safe-area-inset-bottom,0px));padding-top:6px}
@@ -65,7 +72,8 @@ dialog p{margin:0 0 16px}
 @keyframes out{40%{transform:translateY(5px) scale(1.05)}to{transform:translateY(-90px);opacity:0}}
 @keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
 @media(max-height:620px){.bk,button.add,.none{height:64px}.bk{padding-top:20px}#tools button{height:44px}}
-@media(prefers-reduced-motion:reduce){.bk.in,.bk.out,.shake{animation-duration:.01s}}
+@keyframes alertaCalmo{0%,85%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#alert.on{animation-name:alertaCalmo}.bk.in,.bk.out,.shake{animation-duration:.01s}}
 </style>
 </head>
 <body>
@@ -77,7 +85,7 @@ dialog p{margin:0 0 16px}
   </header>
   <div id="baskets"></div>
   <div id="trayrow"><div id="tray" aria-label="Bandeja"></div></div>
-  <div id="stage"><div id="load">Montando a bancada…</div><div id="say" role="status"></div></div>
+  <div id="stage"><div id="load">Montando a bancada…</div><div id="alert" role="alert"></div><div id="say" role="status"></div></div>
   <div id="tools">
     <button id="bundo">Desfazer</button>
     <button id="bhint">Dica</button>
@@ -133,9 +141,17 @@ const TOYS=[
 ];
 const AX={'x+':[[1,0,0],[0,0,-1],[0,1,0]],'x-':[[-1,0,0],[0,0,1],[0,1,0]],'z+':[[0,0,1],[1,0,0],[0,1,0]],'z-':[[0,0,-1],[-1,0,0],[0,1,0]],'y+':[[0,1,0],[1,0,0],[0,0,-1]]};
 function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function params(l){return{target:Math.min(24+Math.floor((l-1)*5),96),colors:Math.min(4+Math.floor(l/3),8),layers:l<3?3:l<8?4:5,p:Math.min(.2+l*.03,.62),lim:4}}
+const BIG=[4,9,14,19,13,8,11,7]; // brinquedos grandes, usados nas fases difíceis
+const PICK=[84,0,225,44,118,17,261,93,190,61,52,2,121,150,239,84,159,121,138,2,87,98,98,104,45,94,170,15,10,128,35,59,66,38,247,41,155,260,27,170]; // versão escolhida de cada fase difícil (5, 10, 15...), medida por simulação
+const HARD=l=>l%5===0; // a cada 5 fases vem uma difícil
+function params(l){
+  const P={target:Math.min(24+Math.floor((l-1)*5),96),colors:Math.min(4+Math.floor(l/3),8),layers:l<3?3:l<8?4:5,p:Math.min(.2+l*.03,.62),lim:4};
+  if(l>20){P.p=Math.min(.62+(l-20)*.006,.8);P.target=Math.min(96+(l-20),120)} // depois da 20 continua subindo aos poucos
+  // difícil: mais parafusos, mais cores e uma solução que chega a encher a bandeja
+  if(HARD(l)){P.target=Math.min(Math.round(P.target*1.3/3)*3,132);P.colors=Math.min(P.colors+2,8);P.layers=5;P.p=Math.min(P.p+.25,.9);P.lim=5}
+  return P}
 function build(l,r){
-  const toy=TOYS[(l-1)%TOYS.length],P=params(l);let planks=[];
+  const toy=TOYS[HARD(l)?BIG[(l/5-1)%BIG.length]:(l-1)%TOYS.length],P=params(l);let planks=[];
   toy.b.forEach(b=>(b[7]?b[7].split(' '):[]).forEach(f=>{
     const[n,u,v]=AX[f],s=[b[3],b[4],b[5]],dim=a=>Math.abs(a[0]*s[0]+a[1]*s[1]+a[2]*s[2]);
     const o=[b[0]+n[0]*s[0]/2,b[1]+s[1]/2+n[1]*s[1]/2,b[2]+n[2]*s[2]/2],W=dim(u)-.08,H=dim(v)-.08,here=[];
@@ -183,7 +199,8 @@ function settle(S){ // troca um cesto cheio e puxa da bandeja; devolve o índice
   return i}
 function pull(S){const m=[];for(let i=0;i<S.tr.length;){const b=S.bk.find(b=>b.c===S.tr[i]&&b.n<3);if(b){m.push({c:S.tr[i],from:i,b:S.bk.indexOf(b),slot:b.n});b.n++;S.tr.splice(i,1)}else i++}return m}
 function makeLevel(l){
-  for(let a=0;a<60;a++){
+  const a0=HARD(l)?PICK[(l/5-1)%(PICK.length||1)]|0:0;
+  for(let a=a0;a<a0+60;a++){
     const r=rng(l*7919+a*104729+17),L=build(l,r),N=L.screws.length,K=Math.min(L.P.colors,N/3);
     let pal=[0,1,2,3,4,5,6,7].sort(()=>r()-.5).slice(0,K),q=[];
     for(let i=0;i<N/3;i++)q.push(pal[i%K]);
@@ -215,7 +232,7 @@ const nut=(c,ghost)=>ghost?'':`<img src="${SHOT[c]}" alt="" draggable="false">`;
 // ---- memória no aparelho ----
 let sv={l:1,max:1,snd:1,S:null};
 try{Object.assign(sv,JSON.parse(localStorage.getItem('tarraxa1')||'{}'))}catch(e){}
-if(sv.v!==2){sv.v=2;sv.S=null}
+if(sv.v!==3){if(sv.v!==2||HARD(sv.l)||sv.l>20)sv.S=null;sv.v=3} // essas fases mudaram: partida pela metade não serve mais
 const save=()=>{try{localStorage.setItem('tarraxa1',JSON.stringify(sv))}catch(e){}};
 
 // ---- som ----
@@ -237,6 +254,7 @@ const SFX={
  drop(){tone(150,.32,{g:.5,to:52,w:.15});hiss(420,.2,{q:1,g:.55,w:.15,type:'lowpass'})},
  tap(){tone(260,.07,{t:'triangle',g:.16,to:170});hiss(900,.04,{q:2,g:.22})},
  no(){tone(150,.14,{t:'square',g:.08});tone(110,.14,{t:'square',g:.06,w:.07})},
+ alarm(){[0,.3,.6].forEach(w=>{tone(392,.24,{t:'sawtooth',g:.1,w,to:560});tone(196,.24,{t:'triangle',g:.2,w})})},
  win(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.55,{t:'triangle',g:.2,w:i*.1}))},
  ui(){tone(900,.07,{g:.13,to:1250});hiss(3000,.02,{g:.15})}
 };
@@ -430,7 +448,7 @@ const tween=(d,f)=>anim.push({t:0,d,f});
 
 // ---- painel: cestos e bandeja ----
 function ui(fresh=-1){
-  $('phase').textContent='Fase '+L.l+', '+L.toy.n;
+  $('phase').textContent='Fase '+L.l+(HARD(L.l)?' difícil, ':', ')+L.toy.n;$('phase').className=HARD(L.l)?'hard':'';
   let h='';
   for(let i=0;i<4;i++){const b=S.bk[i];
     if(b)h+=`<div class="bk${fresh===i?' in':''}" style="--c:${COL[b.c]}" aria-label="Caixa ${NAME[b.c]}, ${b.n} de 3">${[0,1,2].map(j=>`<i>${j<b.n?nut(b.c):nut(b.c,1)}</i>`).join('')}</div>`;
@@ -511,7 +529,7 @@ function win(){
   SFX.win();
   tq=null;spin.x=spin.y=0;let y0=0;tween(1.4,t=>{const y=(1-(1-t)**3)*Math.PI*2;turn(QY,y-y0);y0=y});
   sv.max=Math.max(sv.max,L.l+1);sv.l=L.l+1;sv.S=null;save();
-  $('wp').textContent='Você tirou '+L.screws.length+' parafusos e desmontou '+L.toy.n+'.';
+  $('wp').textContent='Você tirou '+L.screws.length+' parafusos e desmontou '+L.toy.n+'.'+(HARD(L.l+1)?' Prepare-se: a próxima é difícil.':'');$('wt').textContent=HARD(L.l)?'Fase difícil vencida!':'Desmontado!';
   const me=run;setTimeout(()=>{if(me===run)$('dwin').showModal()},calm?50:1300)
 }
 async function addBasket(){
@@ -529,7 +547,9 @@ function hint(){
   const g=nuts[s.id].g;tween(2,t=>{if(S.gone[s.id])return false;g.scale.setScalar(t>=1?1:1+.35*Math.abs(Math.sin(t*Math.PI*4)))});
   say(a.length?'Solte o '+NAME[s.c]+' que está pulsando':'Nenhum combina agora: abra uma caixa ou use a bandeja')
 }
-function load(l,state){run++;busy=false;tapq=[];hist=[];L=makeLevel(l);S=state&&state.gone&&state.gone.length===L.screws.length?state:L.start();document.querySelectorAll('.fly').forEach(e=>e.remove());make3D();ui();keep();
+function warn(){const a=$('alert');a.classList.remove('on');a.innerHTML='';if(!HARD(L.l)||S.gone.some(x=>x))return;
+  a.innerHTML='<b>Fase<br>difícil</b><span>'+L.screws.length+' parafusos</span>';void a.offsetWidth;a.classList.add('on');SFX.alarm()}
+function load(l,state){run++;busy=false;tapq=[];hist=[];L=makeLevel(l);S=state&&state.gone&&state.gone.length===L.screws.length?state:L.start();document.querySelectorAll('.fly').forEach(e=>e.remove());make3D();ui();keep();warn();
   if(S.bk.some(b=>b.n===3)){const me=run;cascade(me).then(()=>me===run&&check())}else check();
   if(l===1&&!S.gone.some(x=>x))setTimeout(()=>say('Arraste para girar em qualquer direção. Toque no parafuso da cor da caixa.'),500)}
 
@@ -568,7 +588,7 @@ $('bnext').onclick=()=>{$('dwin').close();load(L.l+1)};$('bagain').onclick=()=>{
 $('dwin').addEventListener('cancel',e=>e.preventDefault());
 $('fbasket').onclick=()=>{$('dfull').close();addBasket()};$('fspace').onclick=()=>{$('dfull').close();addSpace()};
 $('fundo').onclick=()=>{$('dfull').close();undo()};$('freset').onclick=()=>{$('dfull').close();load(L.l)};
-$('blevels').onclick=()=>{$('grid').innerHTML=Array.from({length:Math.ceil((sv.max+1)/5)*5},(_,i)=>`<button data-l="${i+1}" class="${i+1===L.l?'now':''}" ${i+1>sv.max?'disabled':''}>${i+1}</button>`).join('');$('dlev').showModal()};
+$('blevels').onclick=()=>{$('grid').innerHTML=Array.from({length:Math.ceil((sv.max+1)/5)*5},(_,i)=>`<button data-l="${i+1}" class="${i+1===L.l?'now':''}${HARD(i+1)?' hard':''}" ${i+1>sv.max?'disabled':''}>${i+1}</button>`).join('');$('dlev').showModal()};
 $('grid').onclick=e=>{const l=+e.target.dataset.l;if(l){$('dlev').close();if(l!==L.l)load(l)}};
 $('bclose').onclick=()=>$('dlev').close();
 
