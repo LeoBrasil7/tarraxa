@@ -33,7 +33,7 @@ header button{height:44px;padding:0 14px;display:inline-flex;align-items:center;
 .bk{height:80px;border-radius:14px;position:relative;padding:28px 6px 10px;display:flex;justify-content:center;align-items:center;gap:3px;background:var(--c);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff) 0,var(--c) 38%,color-mix(in srgb,var(--c) 72%,#000) 100%);box-shadow:inset 0 2px 0 #fff8,inset 0 -5px 0 #0002,0 6px 12px #1d2b3633}
 .bk::before{content:"";position:absolute;left:22%;right:22%;top:8px;height:10px;border-radius:6px;background:#0003;box-shadow:inset 0 2px 3px #0004,0 1px 0 #fff6}
 .bk i{flex:0 1 30px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 38%,#0007,#0002 72%);box-shadow:inset 0 2px 4px #0006,0 1px 0 #fff6;display:grid;place-items:center}
-.bk svg,.sl svg{width:112%;height:112%;overflow:visible;display:block}
+.bk i,.sl{position:relative}.bk img,.sl img{position:absolute;left:-7%;top:-7%;width:114%;height:114%;display:block}
 .bk.in{animation:in .28s ease-out}
 .bk.out{animation:out .32s ease-in forwards}
 button.add{height:80px;border-radius:14px;background:#ffffffa8;border:2px dashed #7f9bb4;color:var(--deep);font-size:14px;padding:4px}
@@ -49,7 +49,7 @@ button.add b{display:block;font:400 26px/1 "Lilita One",sans-serif}
 #tools button{height:54px;border-radius:18px;background:linear-gradient(#ffd84a,var(--sun));box-shadow:inset 0 2px 0 #fff8,0 4px 0 var(--sund),0 8px 14px #1d2b3626;font-size:14px;padding:2px}
 #tools button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sund)}
 .fly{position:fixed;left:0;top:0;width:38px;height:38px;pointer-events:none;z-index:5}
-.fly svg{width:100%;height:100%;overflow:visible}
+.fly img{width:100%;height:100%;overflow:visible}
 .shake{animation:shake .3s}
 dialog{border:0;border-radius:28px;padding:24px;width:min(360px,calc(100% - 32px));background:#fff;color:var(--ink);box-shadow:0 20px 50px #1d2b3666;text-align:center;max-height:86%;overflow:auto}
 dialog::backdrop{background:#1d2b36a0}
@@ -70,7 +70,6 @@ dialog p{margin:0 0 16px}
 </head>
 <body>
 <div id="app">
-  <svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
     <header>
     <h1>Tarraxa<small id="phase">Fase 1</small></h1>
     <button id="bsound" aria-pressed="true">Som</button>
@@ -210,10 +209,8 @@ function makeLevel(l){
 const $=i=>document.getElementById(i),stage=$('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COL=['#e8302c','#2a6ff0','#ffc812','#22b04b','#8e44e0','#ff7d16','#ff5fae','#1fc3d6'];
 const NAME=['vermelho','azul','amarelo','verde','roxo','laranja','rosa','azul-claro'];
-const SYM=['M12 5a7 7 0 1 0 .01 0z','M12 3l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.9 6.2 20.3l1.5-6.4L2.8 9.6l6.5-.6z','M12 4l9 15H3z','M5.5 5.5h13v13h-13z','M12 20C4 14 3 10.500 4.500 7.500 6.500 4.500 10.500 5 12 8.500 13.500 5 17.500 4.500 19.500 7.500 21 10.500 20 14 12 20z','M12 2.500L20 12l-8 9.500L4 12z','M9 4h6v5h5v6h-5v5H9v-5H4V9h5z','M15 3.500a9 9 0 1 0 5.500 12.500A8 8 0 0 1 15 3.500z'];
-const mix=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('')};
-$('defs').innerHTML='<defs>'+COL.map((c,i)=>`<radialGradient id="sg${i}" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="${mix(c,'#ffffff',.5)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${mix(c,'#000000',.38)}"/></radialGradient>`).join('')+'</defs>';
-const nut=(c,ghost)=>ghost?'':`<svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="15" fill="#0004"/><circle cx="20" cy="20" r="15" fill="url(#sg${c})" stroke="${mix(COL[c],'#000000',.45)}" stroke-width="1"/><path d="M12.5 20h15M20 12.5v15" stroke="${mix(COL[c],'#000000',.55)}" stroke-width="4.2" stroke-linecap="round"/><path d="M12.5 20.8h15M20.8 12.5v15" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="14" cy="13" rx="5" ry="2.8" fill="#fff" fill-opacity=".6" transform="rotate(-38 14 13)"/></svg>`;
+const SHOT=[];
+const nut=(c,ghost)=>ghost?'':`<img src="${SHOT[c]}" alt="" draggable="false">`;
 
 // ---- memória no aparelho ----
 let sv={l:1,max:1,snd:1,S:null};
@@ -238,6 +235,7 @@ const SFX={
  tray(){tone(940,.22,{g:.18});tone(1410,.15,{g:.07});hiss(3400,.03,{g:.25})},
  full(){[660,880,1320].forEach((f,i)=>{tone(f,.38,{t:'triangle',g:.2,w:i*.07});tone(f*2,.22,{g:.05,w:i*.07})});hiss(6500,.1,{g:.12,q:1,type:'highpass'})},
  drop(){tone(150,.32,{g:.5,to:52,w:.15});hiss(420,.2,{q:1,g:.55,w:.15,type:'lowpass'})},
+ tap(){tone(260,.07,{t:'triangle',g:.16,to:170});hiss(900,.04,{q:2,g:.22})},
  no(){tone(150,.14,{t:'square',g:.08});tone(110,.14,{t:'square',g:.06,w:.07})},
  win(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.55,{t:'triangle',g:.2,w:i*.1}))},
  ui(){tone(900,.07,{g:.13,to:1250});hiss(3000,.02,{g:.15})}
@@ -246,33 +244,52 @@ const SFX={
 // ---- cena 3D ----
 let R;
 try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('load').textContent='Este navegador não abriu o 3D. Tente pelo Safari ou Chrome atualizado.';throw e}
-R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1;
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputEncoding=THREE.sRGBEncoding;R.autoClear=false;
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';
 stage.prepend(R.domElement);$('load').remove();
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,100);
-{ // estúdio para os reflexos do plástico e do metal
-  const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.BoxGeometry(30,20,30),new THREE.MeshBasicMaterial({color:0x8d9aa8,side:THREE.BackSide})));
-  [[0,9.6,0,16,16,2.4],[-14.6,4,0,9,6,1.3],[14.6,3,5,7,8,.9],[0,4,14.6,12,5,1.1],[4,-9.6,0,10,10,.35]].forEach(([x,y,z,w,h,k])=>{
+{ // estúdio: sala escura com painéis de luz fortes, que viram os brilhos no plástico
+  const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.BoxGeometry(30,20,30),new THREE.MeshBasicMaterial({color:new THREE.Color(.27,.29,.33),side:THREE.BackSide})));
+  [[-3,9.6,3,11,7,5],[-13,6,7,3.5,9,5],[13,4,8,2.5,10,3.2],[2,3,-14.6,16,5,1.6],[0,-9.6,3,18,12,.5]].forEach(([x,y,z,w,h,k])=>{
     const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(k,k,k),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)});
-  const pm=new THREE.PMREMGenerator(R);sc.environment=pm.fromScene(es,.03).texture;pm.dispose()}
-sc.add(new THREE.HemisphereLight(0xffffff,0x8798ab,.25));
-const fill=new THREE.DirectionalLight(0xdfe9ff,.4);sc.add(fill);
-const sun=new THREE.DirectionalLight(0xfff6ea,1.55);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0012;sun.shadow.normalBias=.03;sun.shadow.radius=4;
-Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:40});sc.add(sun,sun.target);
-const ground=new THREE.Mesh(new THREE.CircleGeometry(14,48),new THREE.ShadowMaterial({opacity:.24}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;sc.add(ground);
+  const pm=new THREE.PMREMGenerator(R);sc.environment=pm.fromScene(es,.012).texture;pm.dispose()}
+const fill=new THREE.DirectionalLight(0xdfe9ff,.35);fill.position.set(8,1,7);sc.add(fill);
+const sun=new THREE.DirectionalLight(0xfff4e6,1.2);sun.position.set(-6,12,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0008;sun.shadow.normalBias=.025;sc.add(sun,sun.target);
+const ground=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);[[0,.42],[.35,.3],[.7,.08],[1,0]].forEach(([k,a])=>g.addColorStop(k,`rgba(28,52,78,${a})`));x.fillStyle=g;x.fillRect(0,0,128,128);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;sc.add(m);return m})();
 const C=c=>new THREE.Color(c).convertSRGBToLinear();
-const plastic=(c,o)=>new THREE.MeshPhysicalMaterial({color:C(c),roughness:.34,metalness:0,clearcoat:.7,clearcoatRoughness:.2,envMapIntensity:.7,...o});
+const plastic=(c,o)=>new THREE.MeshPhysicalMaterial({color:C(c),roughness:.36,metalness:0,clearcoat:1,clearcoatRoughness:.09,envMapIntensity:.8,...o});
 const mat=c=>plastic(c);
-const PLATE=['#4f7ea8','#c7ced6','#d2ad78','#7f9e7b','#a9807e','#6c7a8f'];
-const plateM=PLATE.map(c=>plastic(c,{roughness:.4,metalness:.18,clearcoat:.6,clearcoatRoughness:.22}));
-const headM=COL.map(c=>plastic(c,{roughness:.24,metalness:.35,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1}));
-const slotM=COL.map(c=>new THREE.MeshStandardMaterial({color:C(c).multiplyScalar(.3),roughness:.55}));
-const steel=new THREE.MeshStandardMaterial({color:C('#cfd6dc'),metalness:1,roughness:.26});
+const PLATE=['#3f7fc4','#d3d9df','#e0a24a','#55a868','#c8635f','#5a6b86'];
+const plateM=PLATE.map(c=>plastic(c));
+const headM=COL.map(c=>plastic(c,{roughness:.22,clearcoatRoughness:.03,envMapIntensity:1}));
+const slotM=COL.map(c=>new THREE.MeshStandardMaterial({color:C(c).multiplyScalar(.28),roughness:.6,envMapIntensity:.5}));
+const steel=new THREE.MeshStandardMaterial({color:C('#cfd6dc'),metalness:1,roughness:.22});
 function merge(gs){const p=[],n=[];gs.forEach(g=>{g=g.index?g.toNonIndexed():g;p.push(...g.attributes.position.array);n.push(...g.attributes.normal.array)});const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(p,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));return o}
-// parafuso: cabeça abaulada com fenda Phillips e rosca de aço, saindo em +z
-const headG=(()=>{const g=new THREE.LatheGeometry([[0,0],[.215,0],[.226,.018],[.216,.045],[.18,.068],[.11,.084],[0,.088]].map(([x,y])=>new THREE.Vector2(x,y)),32);g.rotateX(Math.PI/2);return g})();
-const crossG=(()=>{const a=new THREE.BoxGeometry(.23,.05,.05),b=new THREE.BoxGeometry(.05,.23,.05);a.translate(0,0,.064);b.translate(0,0,.064);return merge([a,b])})();
+// normais suaves onde a curva é aberta, quina viva onde é fechada (tira o aspecto facetado)
+function smooth(g,deg=42){g=g.index?g.toNonIndexed():g;const p=g.attributes.position,n=p.count,F=[],m=new Map(),lim=Math.cos(deg*Math.PI/180),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),K=[],out=new Float32Array(n*3);
+  for(let i=0;i<n;i+=3){a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1).sub(a);c.fromBufferAttribute(p,i+2).sub(a);const f=b.clone().cross(c);F.push([f,f.clone().normalize()])}
+  for(let i=0;i<n;i++){const k=Math.round(p.getX(i)*2e3)+','+Math.round(p.getY(i)*2e3)+','+Math.round(p.getZ(i)*2e3);K.push(k);if(!m.has(k))m.set(k,[]);m.get(k).push(i/3|0)}
+  for(let i=0;i<n;i++){const me=F[i/3|0][1];a.set(0,0,0);m.get(K[i]).forEach(j=>{if(F[j][1].dot(me)>lim)a.add(F[j][0])});a.normalize();out.set([a.x,a.y,a.z],i*3)}
+  g.setAttribute('normal',new THREE.BufferAttribute(out,3));return g}
+// parafuso: cabeça grossa e abaulada, com fenda Phillips funda de verdade, saindo em +z
+const HR=.235,HH=.13;
+const headG=(()=>{const s=new THREE.Shape(),e=.055;s.absarc(0,0,HR-e,0,Math.PI*2,false);
+  const x=new THREE.Path(),w=.03,l=.118,q=[[l,-w],[l,w],[w,w],[w,l],[-w,l],[-w,w],[-l,w],[-l,-w],[-w,-w],[-w,-l],[w,-l],[w,-w]].reverse();q.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();
+  const ring=new THREE.ExtrudeGeometry(s,{depth:HH-e*2,bevelEnabled:true,bevelSize:e,bevelThickness:e,bevelSegments:7,curveSegments:40});ring.translate(0,0,e);
+  // casca externa + tampo abaulado com a cruz vazada + paredes da fenda
+  const P=ring.attributes.position,keep=[];for(let i=0;i<P.count;i+=3){let top=true;for(let j=0;j<3;j++)if(P.getZ(i+j)<HH-1e-4)top=false;if(!top)for(let j=0;j<3;j++)keep.push(P.getX(i+j),P.getY(i+j),P.getZ(i+j))}
+  const dome=(a,b)=>HH+.028*(1-(a*a+b*b)/((HR-e)**2)),R0=HR-e,V=[];
+  const tri=(a,b,c)=>[a,b,c].forEach(t=>V.push(...t)),pt=(a,b)=>[a,b,dome(a,b)];
+  // raio de cada direção até a borda da cruz
+  const edge=t=>{const c=Math.abs(Math.cos(t)),d=Math.abs(Math.sin(t)),M=Math.max(c,d),m=Math.min(c,d);return m*l<=w*M?l/M:w/m},A=[];
+  const ca=Math.atan2(w,l);for(let k=0;k<4;k++){const o=k*Math.PI/2;for(let i=0;i<6;i++)A.push(o-ca+2*ca*i/6);const span=Math.PI/2-2*ca;for(let i=0;i<12;i++)A.push(o+ca+span*i/12)}
+  const RINGS=6;A.forEach((t0,i)=>{const t1=A[(i+1)%A.length]+(i===A.length-1?Math.PI*2:0),at=(t,k)=>{const r0=edge(t),r=r0+(R0-r0)*k/RINGS;return pt(Math.cos(t)*r,Math.sin(t)*r)};
+    for(let k=0;k<RINGS;k++){const a=at(t0,k),b=at(t0,k+1),c=at(t1,k+1),d=at(t1,k);tri(a,b,c);tri(a,c,d)}
+    const a=at(t0,0),d=at(t1,0),al=[a[0]*.82,a[1]*.82,.035],dl=[d[0]*.82,d[1]*.82,.035];tri(a,d,dl);tri(a,dl,al)});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...keep,...V],3));return smooth(g,38)})();
+const crossG=(()=>{const g=new THREE.CircleGeometry(.125,20);g.translate(0,0,.036);return g})();
 const threadG=(()=>{const core=new THREE.CylinderGeometry(.052,.052,1,12);core.rotateX(Math.PI/2);core.translate(0,0,-.5);
   class H extends THREE.Curve{getPoint(t){const a=t*Math.PI*2*10;return new THREE.Vector3(Math.cos(a)*.063,Math.sin(a)*.063,-t*.96)}}
   const tube=new THREE.TubeGeometry(new H(),240,.021,5,false),tip=new THREE.ConeGeometry(.052,.13,12);tip.rotateX(-Math.PI/2);tip.translate(0,0,-1.06);
@@ -280,60 +297,134 @@ const threadG=(()=>{const core=new THREE.CylinderGeometry(.052,.052,1,12);core.r
 const SHARED=[headG,crossG,threadG];
 
 let L,S,hist=[],root,nuts=[],plks=[],anim=[],dirty=true,busy=false,tapq=[];
-let yaw=.6,pitch=.35,zoom=1,tyaw=null,tpitch=null,mid=2,rad=4;
+let zoom=1,mid=2,rad=4,tq=null; // tq = giro que a dica está buscando
+const rig=new THREE.Group(),spin={x:0,y:0},QX=new THREE.Vector3(1,0,0),QY=new THREE.Vector3(0,1,0),QZ=new THREE.Vector3(0,0,1),tmpQ=new THREE.Quaternion();sc.add(rig);
+const turn=(ax,a)=>{rig.quaternion.premultiply(tmpQ.setFromAxisAngle(ax,a)).normalize();dirty=true};
 const mesh=(g,m,p)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;p.add(o);return o};
 function deco(d,p){
   const[t,x,y,z]=d;let o;
-  if(t==='cyl')o=mesh(new THREE.CylinderGeometry(d[4],d[5],d[6],32),mat(d[7]),p);
-  else if(t==='box')o=mesh(new THREE.BoxGeometry(d[4],d[5],d[6]),mat(d[7]),p);
-  else if(t==='whl'){o=mesh(new THREE.CylinderGeometry(d[4],d[4],d[5],32),plastic('#2a3238',{roughness:.7,clearcoat:0}),p);o.rotation.x=Math.PI/2;const h=mesh(new THREE.CylinderGeometry(d[4]*.45,d[4]*.45,d[5]+.06,24),steel,p);h.rotation.x=Math.PI/2;h.position.set(x,y,z)}
+  if(t==='cyl')o=mesh(cylG(d[4],d[5],d[6]),mat(d[7]),p);
+  else if(t==='box')o=mesh(rbox(d[4],d[5],d[6]),mat(d[7]),p);
+  else if(t==='whl'){o=mesh(cylG(d[4],d[4],d[5],.09),plastic('#20262b',{roughness:.55,clearcoat:.25,clearcoatRoughness:.4}),p);o.rotation.x=Math.PI/2;const h=mesh(cylG(d[4]*.5,d[4]*.5,d[5]+.06,.03),steel,p);h.rotation.x=Math.PI/2;h.position.set(x,y,z)}
   else{const s=new THREE.Shape(),w=d[4],h=d[5],dp=d[6];
     if(t==='roof'){s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,h)}else{s.moveTo(0,0);s.quadraticCurveTo(w*.5,h*.1,w,h/2);s.quadraticCurveTo(w*.7,0,w,-h/2);s.quadraticCurveTo(w*.5,-h*.1,0,0)}
-    const g=new THREE.ExtrudeGeometry(s,{depth:dp,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:2});g.translate(0,0,-dp/2);o=mesh(g,mat(d[7]),p)}
+    const g=new THREE.ExtrudeGeometry(s,{depth:dp,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:5,curveSegments:16});g.translate(0,0,-dp/2);o=mesh(smooth(g),mat(d[7]),p)}
   o.position.set(x,y,z)
 }
-function rbox(w,h,d,c){ // bloco com cantos arredondados
-  const r=Math.min(.18,w/4,h/4),a=w/2,b=h/2,s=new THREE.Shape();s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);
-  const g=new THREE.ExtrudeGeometry(s,{depth:d-.12,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:3,curveSegments:6});g.translate(0,0,-(d-.12)/2);return g}
-function plankG(w,h,holes){const r=Math.min(.15,w/3,h/3),a=w/2-.03,b=h/2-.03,s=new THREE.Shape();s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);
-  holes.forEach(([x,y])=>{const p=new THREE.Path();p.absarc(x,y,.09,0,Math.PI*2,true);s.holes.push(p)});
-  return new THREE.ExtrudeGeometry(s,{depth:THICK-.08,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:3,curveSegments:8})}
+function cylG(a,b,h,e=.07){ // cilindro ou cone com quina arredondada
+  e=Math.min(e,h/3,Math.max(a,b)/3);const q=[[0,-h/2]],arc=(r,y,s)=>{if(r<e*1.2){q.push([r,y]);return}for(let i=0;i<=5;i++){const t=(s<0?i:5-i)/5*Math.PI/2;q.push([r-e+Math.sin(t)*e,y-s*e+s*Math.cos(t)*e])}};
+  arc(b,-h/2,-1);const top=[];arc(a,h/2,1);if(a>=e*1.2){const n=q.splice(-6);n.sort((x,y)=>x[1]-y[1]);q.push(...n)}q.push([0,h/2]);
+  return smooth(new THREE.LatheGeometry(q.map(([x,y])=>new THREE.Vector2(Math.max(0,x),y)),40))}
+function rbox(w,h,d){ // bloco com cantos arredondados
+  const e=Math.min(.09,w/4,h/4,d/4),r=Math.min(.2,w/4,h/4),a=w/2-e,b=h/2-e,s=new THREE.Shape();s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);
+  const g=new THREE.ExtrudeGeometry(s,{depth:d-e*2,bevelEnabled:true,bevelSize:e,bevelThickness:e,bevelSegments:6,curveSegments:8});g.translate(0,0,-(d/2-e));return smooth(g)}
+function plankG(w,h,holes){const r=Math.min(.15,w/3,h/3),a=w/2-.05,b=h/2-.05,s=new THREE.Shape();s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);
+  holes.forEach(([x,y])=>{const p=new THREE.Path();p.absarc(x,y,.1,0,Math.PI*2,true);s.holes.push(p)});
+  return smooth(new THREE.ExtrudeGeometry(s,{depth:THICK-.1,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:5,curveSegments:10}))}
 function make3D(){
-  if(root){sc.remove(root);root.traverse(o=>{if(o.geometry&&!SHARED.includes(o.geometry))o.geometry.dispose()})}
-  root=new THREE.Group();sc.add(root);nuts=[];plks=[];anim=[];
-  let top=0,out=0;
-  L.toy.b.forEach(b=>{mesh(rbox(b[3],b[4],b[5]),mat(b[6]),root).position.set(b[0],b[1]+b[4]/2,b[2]);top=Math.max(top,b[1]+b[4]);out=Math.max(out,Math.hypot(Math.abs(b[0])+b[3]/2,b[5]/2))});
-  L.toy.d.forEach(d=>{deco(d,root);if(d[0]==='cyl')out=Math.max(out,Math.hypot(d[1],d[3])+Math.max(d[4],d[5]));if(d[0]!=='whl')top=Math.max(top,d[2]+(d[0]==='roof'?d[5]:d[0]==='tail'?0:(d[0]==='box'?d[5]:d[6])/2))});
+  plks.forEach(o=>root.attach(o.g));if(root){rig.remove(root);root.traverse(o=>{if(o.geometry&&!SHARED.includes(o.geometry))o.geometry.dispose()})}
+  root=new THREE.Group();rig.add(root);rig.quaternion.identity();root.position.set(0,0,0);rig.updateMatrixWorld(true);nuts=[];plks=[];anim=[];
+  solids=[];L.toy.b.forEach(b=>{const m=mesh(rbox(b[3],b[4],b[5]),mat(b[6]),root);m.position.set(b[0],b[1]+b[4]/2,b[2]);solids.push(m)});
+  L.toy.d.forEach(d=>{deco(d,root);solids.push(root.children[root.children.length-1])});
+  solids=solids.map(m=>new THREE.Box3().setFromObject(m));
   L.planks.forEach(p=>{
     const[n,u,v]=[p.n,p.u,p.v].map(a=>new THREE.Vector3(...a)),g=new THREE.Group();
     g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(u,v,n));
     g.position.set(...p.o).addScaledVector(u,p.x).addScaledVector(v,p.y).addScaledVector(n,.03+p.k*PITCH);
-    root.add(g);const m=mesh(plankG(p.w,p.h,p.s.map(([x,y])=>[x-p.x,y-p.y])),plateM[(p.k*2+p.id)%PLATE.length],g);m.position.z=.04;m.userData.plank=p.id;
-    plks.push({g,home:g.position.clone(),q:g.quaternion.clone(),n});
+    root.add(g);const m=mesh(plankG(p.w,p.h,p.s.map(([x,y])=>[x-p.x,y-p.y])),plateM[(p.k*2+p.id)%PLATE.length],g);m.position.z=.05;m.userData.plank=p.id;
+    plks.push({g,home:g.position.clone(),q:g.quaternion.clone(),n,u,v,th:0,w:0,hang:null});
     p.ids.forEach(id=>{const s=L.screws[id],h=new THREE.Group(),len=THICK+.28;
-      const a=mesh(headG,headM[s.c],h),c=new THREE.Mesh(crossG,slotM[s.c]),t=new THREE.Mesh(threadG,steel);t.scale.z=len;t.castShadow=true;h.add(c,t);
+      const a=mesh(headG,headM[s.c],h),c=new THREE.Mesh(crossG,slotM[s.c]),t=new THREE.Mesh(threadG,steel);t.visible=false;t.castShadow=true;h.add(c,t);
       a.userData.nut=c.userData.nut=t.userData.nut=id;
       h.quaternion.copy(g.quaternion);h.position.set(...p.o).addScaledVector(u,s.x).addScaledVector(v,s.y).addScaledVector(n,.03+p.k*PITCH+THICK);
-      h.rotateZ((id*1.7)%1.5);root.add(h);nuts[id]={g:h,home:h.position.clone(),q:h.quaternion.clone(),n,len}})
+      h.rotateZ((id*1.7)%1.5);root.add(h);nuts[id]={t,g:h,home:h.position.clone(),q:h.quaternion.clone(),n,len}})
   });
-  const bb=new THREE.Box3().setFromObject(root),hw=Math.max(-bb.min.x,bb.max.x,-bb.min.z,bb.max.z);mid=bb.max.y/2;rad=Math.max(Math.hypot(hw*1.08,bb.max.y/2)*.93,2.6);zoom=1;pitch=.35;tyaw=null;
+  const bb=new THREE.Box3().setFromObject(root),cc=bb.getCenter(new THREE.Vector3()),vv=new THREE.Vector3();mid=cc.y;let far=0;
+  root.traverse(o=>{if(!o.isMesh||SHARED.includes(o.geometry))return;const P=o.geometry.attributes.position;for(let i=0;i<P.count;i+=2)far=Math.max(far,vv.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld).sub(cc).lengthSq())});
+  root.position.copy(cc).negate();rad=Math.max(Math.sqrt(far)*.96,2.3);zoom=1;tq=null;spin.x=spin.y=0;
+  ground.position.y=-rad*1.2;ground.scale.setScalar(rad*1.15);Object.assign(sun.shadow.camera,{left:-rad*1.3,right:rad*1.3,top:rad*1.3,bottom:-rad*1.3,near:1,far:40});sun.shadow.camera.updateProjectionMatrix();
+  // face de cada peça: quem pode esbarrar nela quando ela girar
+  rig.updateMatrixWorld(true);const pb=plks.map(o=>new THREE.Box3().setFromObject(o.g).translate(cc));
+  L.planks.forEach((p,i)=>{const P=plks[i],lo=.03+p.k*PITCH,c=new THREE.Vector3(...p.o),ax=(b,a)=>{const e=[b.min.clone().sub(c),b.max.clone().sub(c)].map(t=>t.dot(a));return[Math.min(...e),Math.max(...e)]};
+    // vizinhas na mesma altura: da mesma face, de outro bloco com a mesma direção (j,ox,oy) ou de lado (r fixo)
+    P.mates=L.planks.filter(q=>q.id!==i).map(q=>{const[n,a,b]=[ax(pb[q.id],P.n),ax(pb[q.id],P.u),ax(pb[q.id],P.v)];if(n[1]<=lo+.03||n[0]>=lo+THICK-.03)return null;
+      if(q.f===p.f){const d=new THREE.Vector3(...q.o).sub(c);return{j:q.id,ox:d.dot(P.u),oy:d.dot(P.v)}}return{j:q.id,r:rect((a[0]+a[1])/2,(b[0]+b[1])/2,a[1]-a[0],b[1]-b[0],0)}}).filter(Boolean);
+    P.walls=solids.map(b=>[ax(b,P.n),ax(b,P.u),ax(b,P.v)]).filter(([n])=>n[1]>lo+.03&&n[0]<lo+THICK-.03).map(([,a,b])=>rect((a[0]+a[1])/2,(b[0]+b[1])/2,a[1]-a[0],b[1]-b[0],0));
+  });
+  L.screws.forEach(s=>{const a=L.planks[s.p];s.over=L.planks.filter(q=>q.face===a.face&&q.k>a.k).map(q=>q.id)});
   const front=a=>L.screws.reduce((t,s)=>t+(free(L,S,s)?Math.max(0,nuts[s.id].n.x*Math.sin(a)+nuts[s.id].n.z*Math.cos(a)):0),0);
-  yaw=[.6,2.17,3.74,5.31,-.6,.97,2.54,4.11].sort((a,b)=>front(b)-front(a))[0];sync()
+  const yaw=[.6,2.17,3.74,5.31,-.6,.97,2.54,4.11].sort((a,b)=>front(b)-front(a))[0];turn(QY,-yaw);turn(QX,.22);sync()
 }
-function sync(){anim=[];nuts.forEach((o,i)=>{o.g.visible=!S.gone[i];o.g.position.copy(o.home);o.g.quaternion.copy(o.q);o.g.scale.setScalar(1)});plks.forEach((o,i)=>{o.g.visible=!gonePlank(L,S,i);o.g.position.copy(o.home);o.g.quaternion.copy(o.q);o.g.scale.setScalar(1)});dirty=true}
-function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true}
+// ---- peça presa por um parafuso só: vira pêndulo e cai para o lado de baixo da tela ----
+let solids=[];
+const rect=(x,y,w,h,t)=>({x,y,w:w/2-.035,h:h/2-.035,c:Math.cos(t),s:Math.sin(t)});
+function pose(i,th=plks[i].th){const p=L.planks[i],H=plks[i].hang;if(!H)return rect(p.x,p.y,p.w,p.h,0);const c=Math.cos(th),s=Math.sin(th);return rect(H.x+H.dx*c-H.dy*s,H.y+H.dx*s+H.dy*c,p.w,p.h,th)}
+function touch(a,b){const dx=b.x-a.x,dy=b.y-a.y,co=Math.abs(a.c*b.c+a.s*b.s),si=Math.abs(a.c*b.s-a.s*b.c);
+  return Math.abs(dx*a.c+dy*a.s)<a.w+b.w*co+b.h*si&&Math.abs(dy*a.c-dx*a.s)<a.h+b.w*si+b.h*co&&Math.abs(dx*b.c+dy*b.s)<b.w+a.w*co+a.h*si&&Math.abs(dy*b.c-dx*b.s)<b.h+a.w*si+a.h*co}
+function place(i){const P=plks[i],H=P.hang;if(!H)return;const c=Math.cos(P.th),s=Math.sin(P.th),p=L.planks[i];
+  P.g.position.copy(P.home).addScaledVector(P.u,H.x+H.dx*c-H.dy*s-p.x).addScaledVector(P.v,H.y+H.dx*s+H.dy*c-p.y);P.g.quaternion.copy(P.q).multiply(tmpQ.setFromAxisAngle(QZ,P.th))}
+function hinge(i){const p=L.planks[i],P=plks[i],left=p.ids.filter(x=>!S.gone[x]);
+  if(p.ids.length>1&&left.length===1){if(!P.hang){const s=L.screws[left[0]],dx=p.x-s.x,dy=p.y-s.y;P.hang={x:s.x,y:s.y,dx,dy,I:(p.w*p.w+p.h*p.h)/12+dx*dx+dy*dy};P.th=0;P.w=0}}else if(left.length)P.hang=null}
+const gv=new THREE.Vector3();
+function swing(dt,quiet){let mv=false;
+  for(let i=0;i<plks.length;i++){const P=plks[i],H=P.hang;if(!H||gonePlank(L,S,i))continue;
+    gv.set(0,-1,0).applyQuaternion(tmpQ.copy(rig.quaternion).conjugate());const gx=gv.dot(P.u),gy=gv.dot(P.v),c=Math.cos(P.th),s=Math.sin(P.th);
+    const T=((H.dx*c-H.dy*s)*gy-(H.dx*s+H.dy*c)*gx)/H.I*15;
+    if(Math.abs(P.w)<.06&&Math.abs(T)<.7){P.w=0;continue}
+    P.w+=(T-P.w*1.5-Math.sign(P.w)*.35)*dt;P.w=Math.max(-9,Math.min(9,P.w));
+    const th=P.th+P.w*dt,now=pose(i),nx=pose(i,th),bad=o=>touch(nx,o)&&!touch(now,o);
+    if(P.walls.some(bad)||P.mates.some(m=>{if(gonePlank(L,S,m.j))return false;if(m.r)return bad(m.r);const o=pose(m.j);o.x+=m.ox;o.y+=m.oy;return bad(o)})){if(!quiet&&Math.abs(P.w)>1.3)SFX.tap();P.w*=-.28;if(Math.abs(P.w)<.12)P.w=0;continue}
+    P.th=th;place(i);mv=true}
+  return mv}
+const settleAll=()=>{for(let k=0;k<420&&swing(1/90,true);k++);};
+// uma peça pendurada só tapa o parafuso se estiver mesmo na frente dele agora
+const covers=(i,s)=>{const P=plks[i];if(gonePlank(L,S,i))return false;if(!P.hang)return s.by.includes(i);const a=pose(i),dx=s.x-a.x,dy=s.y-a.y;return Math.abs(dx*a.c+dy*a.s)<a.w+.15&&Math.abs(dy*a.c-dx*a.s)<a.h+.15};
+const open=s=>!S.gone[s.id]&&!s.over.some(i=>covers(i,s));
+function sync(){anim=[];nuts.forEach((o,i)=>{o.g.visible=!S.gone[i];o.t.visible=false;o.g.position.copy(o.home);o.g.quaternion.copy(o.q);o.g.scale.setScalar(1)});plks.forEach((o,i)=>{if(o.g.parent!==root)root.add(o.g);o.g.visible=!gonePlank(L,S,i);o.g.position.copy(o.home);o.g.quaternion.copy(o.q);o.g.scale.setScalar(1);o.hang=null;o.th=o.w=0;hinge(i)});settleAll();dirty=true}
+function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);if(AO)AO.size(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true}
 const ro=new ResizeObserver(size);ro.observe(stage);
 function camera(){
-  const t=Math.tan(cam.fov*Math.PI/360),d=rad/Math.min(t,t*cam.aspect)*1.02/zoom;
-  cam.position.set(Math.sin(yaw)*Math.cos(pitch)*d,mid+Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d);cam.lookAt(0,mid,0);
-  const a=yaw-.55;sun.position.set(Math.sin(a)*11,13,Math.cos(a)*11);sun.target.position.set(0,1.5,0);fill.position.set(-Math.sin(a)*9,4,-Math.cos(a)*9)
+  const t=Math.tan(cam.fov*Math.PI/360),d=rad/Math.sin(Math.atan(Math.min(t,t*cam.aspect)))/zoom;cam.near=Math.max(.5,d-rad*2);cam.far=d+rad*7;cam.updateProjectionMatrix();
+  cam.position.set(0,Math.sin(.13)*d,Math.cos(.13)*d);cam.lookAt(0,0,0)
 }
+// ---- sombra de contato: escurece frestas e o encontro das peças (sem isso o 3D parece desenho) ----
+const AO=(()=>{
+  const o={minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter},gl2=R.capabilities.isWebGL2;if(!gl2)return null;
+  const dep=new THREE.WebGLRenderTarget(4,4,o);dep.depthTexture=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);
+  const ao=new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false});
+  const U={tD:{value:dep.depthTexture},tA:{value:ao.texture},px:{value:new THREE.Vector2()},pr:{value:new THREE.Vector4()},nf:{value:new THREE.Vector2()}};
+  const vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
+  const lib='varying vec2 v;uniform sampler2D tD,tA;uniform vec2 px,nf;uniform vec4 pr;float Z(vec2 u){float d=texture2D(tD,u).x;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}vec3 P(vec2 u){float z=Z(u);return vec3((u*2.-1.)*pr.xy*z,-z);}';
+  const m1=new THREE.ShaderMaterial({uniforms:U,vertexShader:vs,depthTest:false,depthWrite:false,fragmentShader:lib+`
+    void main(){if(texture2D(tD,v).x>.9999){gl_FragColor=vec4(1.);return;}
+      vec3 p=P(v),r=P(v+vec2(px.x,0.))-p,l=p-P(v-vec2(px.x,0.)),u=P(v+vec2(0.,px.y))-p,d=p-P(v-vec2(0.,px.y));
+      vec3 n=normalize(cross(abs(r.z)<abs(l.z)?r:l,abs(u.z)<abs(d.z)?u:d));
+      float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832,s=0.;
+      for(int i=0;i<18;i++){float f=(float(i)+.5)/18.,t=a+float(i)*2.39996;vec2 o=vec2(cos(t),sin(t))*f*.42/(pr.xy*2.*-p.z);
+        vec3 q=P(v+o)-p;float L=length(q);s+=max(0.,dot(q,n)/(L+1e-4)-.12)*smoothstep(.75,.2,L);}
+      gl_FragColor=vec4(vec3(clamp(1.-s/18.*2.3,0.,1.)),1.);}`});
+  const m2=new THREE.ShaderMaterial({uniforms:U,vertexShader:vs,depthTest:false,depthWrite:false,transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.ZeroFactor,blendDst:THREE.SrcColorFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,fragmentShader:lib+`
+    void main(){float z=Z(v),s=0.,w=0.;for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++){vec2 u=v+vec2(float(x),float(y))*px;float k=max(0.,1.-abs(Z(u)-z)*9.)+1e-4;s+=texture2D(tA,u).x*k;w+=k;}
+      float a=s/w;gl_FragColor=vec4(mix(vec3(.16,.13,.2),vec3(1.),a),1.);}`});
+  const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m1),qs=new THREE.Scene(),qc=new THREE.Camera(),flat=new THREE.MeshBasicMaterial({colorWrite:false});quad.frustumCulled=false;qs.add(quad);
+  return{size(w,h){const k=R.getPixelRatio()*.6;w=Math.max(4,w*k|0);h=Math.max(4,h*k|0);dep.setSize(w,h);ao.setSize(w,h);U.px.value.set(1/w,1/h)},
+    draw(){const t=Math.tan(cam.fov*Math.PI/360),g=ground.visible,sh=R.shadowMap.autoUpdate;U.pr.value.set(t*cam.aspect,t,0,0);U.nf.value.set(cam.near,cam.far);
+      ground.visible=false;R.shadowMap.autoUpdate=false;sc.overrideMaterial=flat;R.setRenderTarget(dep);R.clear();R.render(sc,cam);sc.overrideMaterial=null;ground.visible=g;R.shadowMap.autoUpdate=sh;
+      quad.material=m1;R.setRenderTarget(ao);R.clear();R.render(qs,qc);quad.material=m2;R.setRenderTarget(null);R.render(qs,qc)}}
+})();
+function draw(){camera();R.setRenderTarget(null);R.clear();R.render(sc,cam);if(AO)AO.draw()}
+// fotografa a cabeça de cada parafuso para usar nas caixas e na bandeja
+{const c=new THREE.PerspectiveCamera(20,1,.1,10);c.position.set(0,.12,1.42);c.lookAt(0,0,.05);R.setPixelRatio(1);R.setSize(144,144,false);ground.visible=false;
+  COL.forEach((_,i)=>{const g=new THREE.Group();g.add(new THREE.Mesh(headG,headM[i]),new THREE.Mesh(crossG,slotM[i]));g.rotation.z=.3;sc.add(g);R.clear();R.render(sc,c);SHOT[i]=R.domElement.toDataURL('image/png');sc.remove(g)});
+  ground.visible=true;R.setPixelRatio(Math.min(devicePixelRatio||1,2))}
 let last=0;
 function frame(t){
   requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;
-  if(tyaw!==null){const k=1-Math.exp(-dt*9);yaw+=(tyaw-yaw)*k;pitch+=(tpitch-pitch)*k;if(Math.abs(tyaw-yaw)+Math.abs(tpitch-pitch)<.005)tyaw=null;dirty=true}
+  if(tq){rig.quaternion.slerp(tq,1-Math.exp(-dt*8));if(rig.quaternion.angleTo(tq)<.01)tq=null;dirty=true}
+  if(!pts.size&&Math.abs(spin.x)+Math.abs(spin.y)>.02){turn(QY,spin.x*dt);turn(QX,spin.y*dt);const k=Math.exp(-dt*4.5);spin.x*=k;spin.y*=k}
+  if(plks.length){const a=swing(dt/2),b=swing(dt/2);if(a||b)dirty=true}
   if(anim.length){anim=anim.filter(a=>{a.t+=dt;return a.f(Math.min(1,a.t/a.d),dt)!==false&&a.t<a.d});dirty=true}
-  if(dirty){dirty=false;camera();R.render(sc,cam)}
+  if(dirty){dirty=false;draw()}
 }
 const tween=(d,f)=>anim.push({t:0,d,f});
 
@@ -362,16 +453,18 @@ let sayT;const say=t=>{$('say').textContent=t;$('say').classList.add('on');clear
 const shake=el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')};
 const keep=()=>{sv.l=L.l;sv.S=S;save()};
 const copy=s=>JSON.parse(JSON.stringify(s));
-const matches=()=>L.screws.filter(s=>free(L,S,s)&&S.bk.some(b=>b.c===s.c&&b.n<3));
+const loose=s=>open(s)||free(L,S,s);
+const matches=(f=open)=>L.screws.filter(s=>f(s)&&S.bk.some(b=>b.c===s.c&&b.n<3));
 
-let run=0; // muda a cada reinício, para descartar animações antigas
+let again=-1,run=0; // muda a cada reinício, para descartar animações antigas
 async function tap(id){
   if(busy){if(tapq.length<3)tapq.push(id);return}
   const s=L.screws[id];if(S.gone[id])return;
   const o=nuts[id];
-  if(!free(L,S,s)){SFX.no();say('Tem uma peça por cima desse');
-    s.by.filter(i=>!gonePlank(L,S,i)).forEach(i=>{const p=plks[i];tween(.3,k=>{p.g.position.copy(p.home).addScaledVector(p.n,Math.sin(k*Math.PI*3)*.06*(1-k))})});return}
-  const before=copy(S),k=put(S,s.c);
+  const cv=s.over.filter(i=>covers(i,s)),soft=cv.length&&free(L,S,s); // só peça pendurada na frente: o segundo toque solta assim mesmo, para nunca travar a fase
+  if(cv.length&&!(soft&&again===id)){again=soft?id:-1;SFX.no();say(soft?'Peça solta na frente: gire o brinquedo ou toque de novo':'Tem uma peça por cima desse');
+    cv.forEach(i=>{const p=plks[i];tween(.3,k=>{if(gonePlank(L,S,i))return false;p.g.position.copy(p.home);place(i);p.g.position.addScaledVector(p.n,Math.sin(k*Math.PI*3)*.06*(1-k))})});return}
+  again=-1;const before=copy(S),k=put(S,s.c);
   if(!k){shake($('tray'));SFX.no();say('Bandeja cheia: procure a cor de uma caixa aberta');return}
   hist.push(before);if(hist.length>200)hist.shift();
   const me=run;S.gone[id]=1;
@@ -379,11 +472,11 @@ async function tap(id){
   const full=S.bk.some(b=>b.n===3);if(full)busy=true;
   ui();const target=el(),n=target.firstElementChild;if(n)n.style.opacity=0;
   SFX.screw();
-  tween(.36,t=>{o.g.position.copy(o.home).addScaledVector(o.n,t*(o.len+.15));o.g.rotateZ(.55);if(t>=1)o.g.visible=false});
-  if(gonePlank(L,S,s.p))drop(s.p);
+  o.t.visible=true;tween(.36,t=>{o.t.scale.z=.12+t*(o.len-.02);o.g.position.copy(o.home).addScaledVector(o.n,t*(o.len+.15));o.g.rotateZ(.55);if(t>=1)o.g.visible=false});
+  if(gonePlank(L,S,s.p))drop(s.p);else hinge(s.p);
   keep();
   await wait(calm?1:340);if(me!==run)return;
-  const v=o.home.clone().addScaledVector(o.n,o.len+.15).project(cam),r=stage.getBoundingClientRect();
+  const v=root.localToWorld(o.home.clone().addScaledVector(o.n,o.len+.15)).project(cam),r=stage.getBoundingClientRect();
   await fly(s.c,[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height],target);if(me!==run)return;k==='b'?SFX.slot():SFX.tray();
   if(full)await cascade(me);
   if(me!==run)return;
@@ -402,17 +495,21 @@ async function cascade(me){
   }
   busy=false;keep()
 }
-function drop(i){const p=plks[i],v=p.n.clone().multiplyScalar(3.2);v.y+=1.2;const a=new THREE.Vector3(p.n.z,.3,-p.n.x).normalize();SFX.drop();
-  tween(.95,(t,dt)=>{if(t<.16)return;v.y-=13*dt;p.g.position.addScaledVector(v,dt);p.g.rotateOnWorldAxis(a,dt*3.2);p.g.scale.setScalar(Math.max(.01,t>.65?(1-t)/.35:1));if(t>=1)p.g.visible=false})}
+function drop(i){const p=plks[i],me=run;SFX.drop();
+  const under=()=>{const a=pose(i);return L.planks.some(q=>q.face===L.planks[i].face&&q.k>L.planks[i].k&&!gonePlank(L,S,q.id)&&touch(a,pose(q.id)))}; // ainda há peça por cima? escorrega por baixo dela
+  tween(.16,t=>{if(t<1||me!==run)return;
+    const sl=under();sc.attach(p.g);const n=p.n.clone().applyQuaternion(rig.quaternion),v=n.clone().multiplyScalar(sl?0:2.6),sp=new THREE.Vector3(n.z,.2,-n.x).normalize(),g=new THREE.Vector3(0,-15,0),t0=.14;
+    if(sl){g.addScaledVector(n,-g.dot(n));if(g.length()<5)g.copy(p.u).applyQuaternion(rig.quaternion).multiplyScalar(12)}else v.y+=.8;
+    const w=p.w;tween(1.1,(t,dt)=>{if(me!==run)return false;v.addScaledVector(g,dt);p.g.position.addScaledVector(v,dt);p.g.rotateZ(w*dt);if(!sl&&t>t0)p.g.rotateOnWorldAxis(sp,dt*2.6);const k=t>.7?(1-t)/.3:1;p.g.scale.setScalar(Math.max(.01,k));if(t>=1)p.g.visible=false})})}
 function check(){
   if(S.gone.every(x=>x)&&!S.bk.length){win();return}
   if(busy)return;
-  if(S.tr.length>=S.cap&&!matches().length){$('fbasket').disabled=!(S.q.length&&S.max<4);$('fspace').disabled=S.cap>=TRAYMAX;$('fundo').disabled=!hist.length;if(!$('dfull').open)$('dfull').showModal()}
+  if(S.tr.length>=S.cap&&!matches(loose).length){$('fbasket').disabled=!(S.q.length&&S.max<4);$('fspace').disabled=S.cap>=TRAYMAX;$('fundo').disabled=!hist.length;if(!$('dfull').open)$('dfull').showModal()}
 }
 function win(){
   if($('dwin').open)return;
   SFX.win();
-  const y0=yaw;tween(1.4,t=>{yaw=y0+(1-(1-t)**3)*Math.PI*2});
+  tq=null;spin.x=spin.y=0;let y0=0;tween(1.4,t=>{const y=(1-(1-t)**3)*Math.PI*2;turn(QY,y-y0);y0=y});
   sv.max=Math.max(sv.max,L.l+1);sv.l=L.l+1;sv.S=null;save();
   $('wp').textContent='Você tirou '+L.screws.length+' parafusos e desmontou '+L.toy.n+'.';
   const me=run;setTimeout(()=>{if(me===run)$('dwin').showModal()},calm?50:1300)
@@ -425,40 +522,40 @@ async function addBasket(){
 function addSpace(){if(S.cap>=TRAYMAX)return;hist.push(copy(S));S.cap++;SFX.ui();ui();keep();check()}
 function undo(){if(!hist.length||busy)return;run++;S=hist.pop();tapq=[];document.querySelectorAll('.fly').forEach(e=>e.remove());sync();ui();keep();SFX.ui()}
 function hint(){
-  const a=matches(),b=a.length?a:L.screws.filter(s=>free(L,S,s));if(!b.length)return;
+  const a=matches(),b=a.length?a:L.screws.filter(open);if(!b.length)return;
   const depth=s=>L.screws.filter(o=>!S.gone[o.id]&&o.by.includes(s.p)).length;
-  const s=b.sort((x,y)=>depth(y)-depth(x))[0],n=nuts[s.id].n;
-  if(n.y>.5){tpitch=1.15;tyaw=yaw}else{const t=Math.atan2(n.x,n.z)+.25;tyaw=yaw+Math.atan2(Math.sin(t-yaw),Math.cos(t-yaw));tpitch=.25}
+  const s=b.sort((x,y)=>depth(y)-depth(x))[0],n=nuts[s.id].n.clone().applyQuaternion(rig.quaternion);
+  spin.x=spin.y=0;tq=new THREE.Quaternion().setFromUnitVectors(n,new THREE.Vector3(.28,.3,1).normalize()).multiply(rig.quaternion);
   const g=nuts[s.id].g;tween(2,t=>{if(S.gone[s.id])return false;g.scale.setScalar(t>=1?1:1+.35*Math.abs(Math.sin(t*Math.PI*4)))});
   say(a.length?'Solte o '+NAME[s.c]+' que está pulsando':'Nenhum combina agora: abra uma caixa ou use a bandeja')
 }
 function load(l,state){run++;busy=false;tapq=[];hist=[];L=makeLevel(l);S=state&&state.gone&&state.gone.length===L.screws.length?state:L.start();document.querySelectorAll('.fly').forEach(e=>e.remove());make3D();ui();keep();
   if(S.bk.some(b=>b.n===3)){const me=run;cascade(me).then(()=>me===run&&check())}else check();
-  if(l===1&&!S.gone.some(x=>x))setTimeout(()=>say('Arraste para girar. Toque no parafuso da cor da caixa.'),500)}
+  if(l===1&&!S.gone.some(x=>x))setTimeout(()=>say('Arraste para girar em qualquer direção. Toque no parafuso da cor da caixa.'),500)}
 
 // ---- toque: arrastar gira, dois dedos dão zoom, toque curto solta ----
-const ray=new THREE.Raycaster(),pts=new Map();let moved=0,pinch=0;
+const ray=new THREE.Raycaster(),pts=new Map();let moved=0,pinch=0,ang=0,pt=0;
 function pick(x,y){
   const r=stage.getBoundingClientRect(),p=new THREE.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2);
   ray.setFromCamera(p,cam);
   const seen=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
   const hit=ray.intersectObjects(root.children,true).find(h=>seen(h.object)&&!(h.object.userData.nut!==undefined&&S.gone[h.object.userData.nut])&&!(h.object.userData.plank!==undefined&&gonePlank(L,S,h.object.userData.plank)));
   if(hit&&hit.object.userData.nut!==undefined)return hit.object.userData.nut;
-  let best=null,bd=30;const v=new THREE.Vector3();
-  nuts.forEach((o,i)=>{if(S.gone[i]||o.n.dot(v.copy(cam.position).sub(o.home).normalize())<.12)return;
-    v.copy(o.home).addScaledVector(o.n,.15).project(cam);const d=Math.hypot(r.left+(v.x+1)/2*r.width-x,r.top+(1-v.y)/2*r.height-y)+(free(L,S,L.screws[i])?0:12);
-    if(d<bd&&!(hit&&hit.distance<cam.position.distanceTo(o.home)-1.2)){bd=d;best=i}});
+  let best=null,bd=30;const v=new THREE.Vector3(),w=new THREE.Vector3(),h=new THREE.Vector3();
+  nuts.forEach((o,i)=>{if(S.gone[i]||w.copy(o.n).applyQuaternion(rig.quaternion).dot(v.copy(cam.position).sub(root.localToWorld(h.copy(o.home))).normalize())<.12)return;
+    root.localToWorld(v.copy(o.home).addScaledVector(o.n,.1)).project(cam);const d=Math.hypot(r.left+(v.x+1)/2*r.width-x,r.top+(1-v.y)/2*r.height-y)+(open(L.screws[i])?0:12);
+    if(d<bd&&!(hit&&hit.distance<cam.position.distanceTo(h)-1.2)){bd=d;best=i}});
   return best
 }
-stage.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)moved=0;else moved=99;pinch=0;try{stage.setPointerCapture(e.pointerId)}catch(_){}});
+stage.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)moved=0;else moved=99;pinch=0;tq=null;spin.x=spin.y=0;try{stage.setPointerCapture(e.pointerId)}catch(_){}});
 stage.addEventListener('pointermove',e=>{
   const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;
-  if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom=Math.min(2.4,Math.max(.8,zoom*d/pinch));pinch=d;dirty=true;return}
-  moved+=Math.hypot(dx,dy);if(moved>8){tyaw=null;yaw-=dx*.0095;pitch=Math.min(1.4,Math.max(-.08,pitch+dy*.008));dirty=true}});
-const up=e=>{if(!pts.delete(e.pointerId))return;if(e.type==='pointerup'&&moved<=8&&!pts.size){const id=pick(e.clientX,e.clientY);if(id!==null)tap(id)}};
+  if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),an=Math.atan2(b[1]-a[1],b[0]-a[0]);if(pinch){zoom=Math.min(2.6,Math.max(.8,zoom*d/pinch));turn(QZ,-Math.atan2(Math.sin(an-ang),Math.cos(an-ang)))}pinch=d;ang=an;dirty=true;return}
+  moved+=Math.hypot(dx,dy);if(moved>8){const k=.0095,n=performance.now(),s=Math.max(8,n-pt)/1000;pt=n;turn(QY,dx*k);turn(QX,dy*k);spin.x=spin.x*.6+dx*k/s*.4;spin.y=spin.y*.6+dy*k/s*.4}});
+const up=e=>{if(!pts.delete(e.pointerId))return;if(calm||moved<=8||performance.now()-pt>70)spin.x=spin.y=0;if(e.type==='pointerup'&&moved<=8&&!pts.size){const id=pick(e.clientX,e.clientY);if(id!==null)tap(id)}};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 stage.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(2.4,Math.max(.8,zoom*Math.exp(-e.deltaY*.0015)));dirty=true},{passive:false});
-addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const k={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.15],ArrowDown:[0,-.15]}[e.key];if(k){yaw+=k[0];pitch=Math.min(1.4,Math.max(-.08,pitch+k[1]));dirty=true}});
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const k={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,-.2],ArrowDown:[0,.2]}[e.key];if(k){tq=null;turn(QY,k[0]);turn(QX,k[1])}});
 
 // ---- botões ----
 const snd=()=>{const b=$('bsound');b.setAttribute('aria-pressed',sv.snd?'true':'false');b.setAttribute('aria-label',sv.snd?'Som ligado, tocar para deixar mudo':'Mudo, tocar para ligar o som');
