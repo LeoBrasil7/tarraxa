@@ -423,7 +423,7 @@ function frame(t){
   if(tq){rig.quaternion.slerp(tq,1-Math.exp(-dt*8));if(rig.quaternion.angleTo(tq)<.01)tq=null;dirty=true}
   if(!pts.size&&Math.abs(spin.x)+Math.abs(spin.y)>.02){turn(QY,spin.x*dt);turn(QX,spin.y*dt);const k=Math.exp(-dt*4.5);spin.x*=k;spin.y*=k}
   if(plks.length){const a=swing(dt/2),b=swing(dt/2);if(a||b)dirty=true}
-  if(anim.length){anim=anim.filter(a=>{a.t+=dt;return a.f(Math.min(1,a.t/a.d),dt)!==false&&a.t<a.d});dirty=true}
+  if(anim.length){const now=anim;anim=[];const on=now.filter(a=>{a.t+=dt;return a.f(Math.min(1,a.t/a.d),dt)!==false&&a.t<a.d});anim=on.concat(anim);dirty=true} // uma animação pode iniciar outra (a queda da peça)
   if(dirty){dirty=false;draw()}
 }
 const tween=(d,f)=>anim.push({t:0,d,f});
